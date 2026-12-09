@@ -75,4 +75,31 @@ using KiwiKorean, Test
         doc = TokenDocument(morphs("걸어서 갔다"; tags=("VV",), lemma=true))
         @test tokens(doc) == ["걷다", "가다"]
     end
+
+    @testset "표 입력 (Tables.jl / DataFrame)" begin
+        using DataFrames
+        # Cells as they come from CSV/Excel: missing, blank, a number, text.
+        # CSV·Excel에서 흔한 셀: 결측, 공백, 숫자, 텍스트
+        t = (id = ["a", "b", "c", "d", "e"],
+             text = ["오늘 날씨가 좋다", missing, "  ", 2024, "학교에 갔다"])
+
+        r = tidy_tokens(t, :text; id=:id, tags=("NN",))
+        @test r.doc == ["a", "a", "e"]
+        @test r.token == ["오늘", "날씨", "학교"]
+        @test all(startswith("NN"), r.tag)
+
+        all_rows = tidy_tokens(t, "text")             # column as String, row numbers as doc
+        @test unique(all_rows.doc) == [1, 4, 5]       # missing and blank cells skipped
+        @test ("2024", 4) in zip(all_rows.token, all_rows.doc)
+        @test tidy_tokens(t, :text; tags=("VV",), lemma=true).token == ["가다"]
+
+        df = DataFrame(t)
+        toks = DataFrame(tidy_tokens(df, :text; id=:id, tags=("NN",)))
+        @test names(toks) == ["doc", "token", "tag"]
+        @test toks.token == r.token
+        @test tidy_tokens(KiwiKorean.Tables.rowtable(df), :text).token == all_rows.token  # row-oriented table
+
+        @test isequal(nouns.(df.text[1:2]), [["오늘", "날씨"], missing])
+        @test ismissing(KiwiKorean.tokenize(Kiwi(), missing))  # TextAnalysis also exports tokenize
+    end
 end
