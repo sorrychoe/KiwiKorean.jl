@@ -1,6 +1,6 @@
 name = "KiwiKorean"
 uuid = "539c96f0-2c63-4cb8-98ff-ed862f2fd931"
-version = "0.1.1"
+version = "0.2.0"
 
 [deps]
 Artifacts = "56f22d72-fd6d-98f1-02f0-08ddc0907c33"
