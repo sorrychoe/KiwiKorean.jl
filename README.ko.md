@@ -94,6 +94,20 @@ filter(∉(stopwords), nouns(text))
 
 `Languages.jl`에도 한국어 목록(`stopwords(Languages.Korean())`)이 있지만 문장부호와 여러 단어로 된 항목이 섞여 있으니 검토한 뒤 사용합니다.
 
+## 표 데이터: DataFrame, CSV, Excel
+
+`tidy_tokens`는 `DataFrame`, `CSV.File`, XLSX 시트처럼 [Tables.jl](https://github.com/JuliaData/Tables.jl)을 따르는 표를 받아, 형태소 하나가 한 행인 `(doc, token, tag)` 열 묶음을 돌려줍니다. `DataFrame(...)`으로 바로 바꿀 수 있습니다. `doc`은 행 번호이고, `id`를 주면 그 열의 값입니다.
+
+```julia
+using CSV, DataFrames, KiwiKorean
+
+df = CSV.read("articles.csv", DataFrame)                 # 또는 DataFrame(XLSX.readtable("articles.xlsx", "Sheet1"))
+toks = DataFrame(tidy_tokens(df, :body; id=:article_id, tags=("NNG", "NNP")))
+freq = sort(combine(groupby(toks, :token), nrow => :n), :n; rev=true)
+```
+
+결측·빈 셀·공백만 있는 셀은 건너뜁니다. 그 밖의 문자열이 아닌 셀(Excel이 텍스트 열에 넣은 숫자 등)은 문자열로 바꿔 분석합니다. 기존 함수들도 `missing`을 받으면 `missing`을 돌려주므로, 빈칸이 있는 열에 바로 적용할 수 있습니다: `df.nouns = nouns.(df.body)`.
+
 ## TextAnalysis.jl과 함께 쓰기
 
 ```julia
@@ -108,4 +122,4 @@ tf_idf(m)
 
 ## 라이선스
 
-MIT ([LICENSE](LICENSE) 참고). Kiwi(v0.25.0)는 Kiwi_jll의 라이브러리와 설치 시 내려받는 모델 모두 Apache-2.0입니다.
+MIT ([LICENSE](LICENSE) 참고). Kiwi(v0.26.0)는 Kiwi_jll의 라이브러리와 설치 시 내려받는 모델 모두 Apache-2.0입니다.

@@ -158,4 +158,8 @@ end
 
 for f in (:tokenize, :morphs, :pos, :nouns, :split_sentences, :space)
     @eval $f(text::AbstractString; kw...) = $f(default_kiwi(), text; kw...)
+    # Missing cells pass through, so `nouns.(df.text)` works on columns with gaps.
+    # 결측 셀은 그대로 통과시켜, 빈칸이 있는 열에도 `nouns.(df.text)`를 쓸 수 있게 한다.
+    @eval $f(::Missing; kw...) = missing
+    @eval $f(::Kiwi, ::Missing; kw...) = missing
 end

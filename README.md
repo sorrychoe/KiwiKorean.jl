@@ -94,6 +94,20 @@ filter(∉(stopwords), nouns(text))
 
 `Languages.jl` also has a Korean list (`stopwords(Languages.Korean())`), but it mixes in punctuation and multi-word entries, so review it before use.
 
+## Tables: DataFrames, CSV and Excel
+
+`tidy_tokens` takes any [Tables.jl](https://github.com/JuliaData/Tables.jl) table, such as a `DataFrame`, a `CSV.File` or an XLSX sheet, and returns one row per morpheme (`doc`, `token`, `tag`), ready for `DataFrame(...)`. `doc` is the row number, or the value of the `id` column.
+
+```julia
+using CSV, DataFrames, KiwiKorean
+
+df = CSV.read("articles.csv", DataFrame)                 # or DataFrame(XLSX.readtable("articles.xlsx", "Sheet1"))
+toks = DataFrame(tidy_tokens(df, :body; id=:article_id, tags=("NNG", "NNP")))
+freq = sort(combine(groupby(toks, :token), nrow => :n), :n; rev=true)
+```
+
+Missing, empty and whitespace-only cells are skipped. Other non-string cells, such as numbers that Excel put in a text column, are analyzed as text. The usual functions also accept `missing` and return `missing`, so they broadcast over columns with gaps: `df.nouns = nouns.(df.body)`.
+
 ## With TextAnalysis.jl
 
 ```julia
@@ -108,4 +122,4 @@ Avoid TextAnalysis's `prepare!(doc, strip_stopwords)` and `stem!` on Korean text
 
 ## License
 
-MIT (see [LICENSE](LICENSE)). Kiwi (v0.25.0), its library from Kiwi_jll and the model downloaded at install time, is Apache-2.0.
+MIT (see [LICENSE](LICENSE)). Kiwi (v0.26.0), its library from Kiwi_jll and the model downloaded at install time, is Apache-2.0.
