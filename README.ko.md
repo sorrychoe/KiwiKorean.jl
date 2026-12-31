@@ -122,4 +122,4 @@ tf_idf(m)
 
 ## 라이선스
 
-MIT ([LICENSE](LICENSE) 참고). Kiwi(v0.25.0)는 Kiwi_jll의 라이브러리와 설치 시 내려받는 모델 모두 Apache-2.0입니다.
+MIT ([LICENSE](LICENSE) 참고). Kiwi(v0.26.0)는 Kiwi_jll의 라이브러리와 설치 시 내려받는 모델 모두 Apache-2.0입니다.

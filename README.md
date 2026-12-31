@@ -122,4 +122,4 @@ Avoid TextAnalysis's `prepare!(doc, strip_stopwords)` and `stem!` on Korean text
 
 ## License
 
-MIT (see [LICENSE](LICENSE)). Kiwi (v0.25.0), its library from Kiwi_jll and the model downloaded at install time, is Apache-2.0.
+MIT (see [LICENSE](LICENSE)). Kiwi (v0.26.0), its library from Kiwi_jll and the model downloaded at install time, is Apache-2.0.
